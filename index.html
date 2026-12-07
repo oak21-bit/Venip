@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Venip</title>     <!--cor1.disabled = true;-->
+    <style>
+    body{
+        height: 100%;
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+        max-height: 100%;
+        background-color: aqua;
+        background-image: url(img/C.jpeg);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        }
+    #btnp{
+        height: 18%;
+        width: 67%;
+        background-color: aliceblue;
+        border: grey;
+        top: 36%;
+        left: 18%;
+        position: absolute;
+        border-style: outset;
+        border-radius: 2%;
+        color: black;
+        font-size: 20px;
+        font-weight: bold;
+        font-family:'Courier New', Courier, monospace;
+    }
+    #btnm{
+        height: 18%;
+        width: 32%;
+        background-color: aliceblue;
+        border: grey;
+        top: 58%;
+        left: 18%;
+        position: absolute;
+        border-style: outset;
+        font-size: 20px;
+        font-weight: bold;
+        font-family:'Courier New', Courier, monospace;
+    }
+    #btne{
+        height: 18%;
+        width: 32%;
+        background-color: aliceblue;
+        border: grey;
+        top: 58%;
+        left: 53%;
+        position: absolute;
+        border-style: outset;
+        font-size: 20px;
+        font-weight: bold;
+        font-family:'Courier New', Courier, monospace;
+    }
+    #sair{
+        height: 18%;
+        width: 32%;
+        background-color: whitesmoke;
+        border: grey;
+        top: 70%;
+        left: 35%;
+        position: absolute;
+        border: 4px solid;
+        border-color: black;
+        border-style: outset;
+        font-size: 50px;
+        font-weight: bold;
+        font-family:'Courier New', Courier, monospace;
+        color: red;
+    }
+        #escol{
+        height: 18%;
+        width: 32%;
+        background-color: rgb(244, 246, 188);
+        border: grey;
+        top: 20%;
+        left: 35%;
+        position: absolute;
+        border: 4px solid;
+        border-color: black;
+        border-style: outset;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        font-size: 20px;
+        font-weight: bold;
+        font-family:'Courier New', Courier, monospace;
+    }
+    #tela{
+        height: 51%;
+        width: 69%;
+        background-color: aliceblue;
+        top: 31%;
+        left: 17%;
+        position: absolute;
+        border-color: black;
+        border-style: outset;
+        border-radius: 4%;
+    }
+    #a1{
+      height: 25%;
+      width: 18%;
+      background-image: url(img/cav.gif);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      top: 77%;
+      left: 1%;
+      position: absolute;
+    }
+    #a2{
+      height: 25%;
+      width: 18%;
+      background-image: url(img/kurb.gif);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      top: 77%;
+      left: 73%;
+      position: absolute;
+    }
+    #nome{
+        position: absolute;
+        font-size: 60px;
+        font-weight: bold;
+        font-family:'Courier New', Courier, monospace;
+        top: 12%;
+        left: 26%;
+    }
+    </style>
+</head>
+<body>
+    <p id="nome">Venip</p>
+  <div id="a1"></div>
+  <div id="a2"></div>
+  <div id="a3"></div>
+    <button id="btnp">~ Play! ~</button>
+    <button id="btnm" onclick="janela()">Escolher Pasta!</button>
+    <button id="btne">Cancelar Pasta!</button>
+    <div id="tela">
+        <button id="escol">Pasta</button>
+        <button id="sair" onclick="sair()">X</button>
+    </div>
+    <script>
+    btnM = document.getElementById("btnm")
+    btnE = document.getElementById("escol")
+    esq = document.getElementById("btne")
+    tela = document.getElementById("tela")
+    let pasta = null;
+    const btnArquivos = document.getElementById('btnArquivos');
+    const audio = new Audio();
+    btnp = document.getElementById('btnp');
+    const status = document.getElementById('status');
+
+    tela.style.visibility = "hidden";
+    tela.disabel = true;
+
+    function janela(){
+        if(tela.disable = true){
+        btnM.disable = true;
+        tela.style.visibility = "visible";
+        tela.disabel = false;
+        }
+    }
+    function sair(){
+        btnM.disable = false;
+        tela.style.visibility = "hidden";
+        tela.disabel = true;
+    }
+btnp.disabled = true;
+
+// ---------- Escolher pasta ----------
+btnE.addEventListener('click', async () => {
+  try {
+    pasta = await window.showDirectoryPicker({ mode: 'read' });
+    btnp.disabled = false;
+  } catch (e) {
+    if (e.name !== 'AbortError') console.error(e); // AbortError = cancelou
+  }
+});
+
+// ---------- Tocar / pausar ----------
+btnp.addEventListener('click', async () => {
+  try {
+    // Pausar, se estiver tocando
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+
+    // Continuar, se estava pausada no meio
+    if (audio.src && audio.currentTime > 0 && !audio.ended) {
+      await audio.play();
+      return;
+    }
+
+    // Procura a primeira música da pasta já escolhida
+    let musica = null;
+    for await (const entrada of pasta.values()) {
+      if (entrada.kind === 'file' && /\.(mp3|wav|ogg|m4a|flac)$/i.test(entrada.name)) {
+        musica = entrada;
+        break;
+      }
+    }
+    const arquivo = await musica.getFile();
+    audio.src = URL.createObjectURL(arquivo);
+    await audio.play();
+  } catch (e) {
+    console.error(e);
+  }
+});
+
+esq.addEventListener('click', () => {  //faz esquecer a pasta
+    pasta = null;                
+  audio.pause();                
+  if (audio.src) {
+    URL.revokeObjectURL(audio.src);
+    audio.removeAttribute('src');
+    audio.load();             
+  }
+  btnp.disabled = true;  
+});
+    </script>
+</body>
+</html>
